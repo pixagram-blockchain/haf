@@ -53,7 +53,10 @@ BEGIN
     WHEN 34 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.cancel_transfer_from_savings_operation, $1.body_value))', namespace, proc) USING op;
     WHEN 35 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.custom_binary_operation, $1.body_value))', namespace, proc) USING op;
     WHEN 36 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.decline_voting_rights_operation, $1.body_value))', namespace, proc) USING op;
-    WHEN 37 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.reset_account_operation, $1.body_value))', namespace, proc) USING op;
+    -- Pixa: 37 is nft_operation since pixacore 1.31.0. Its action is a variant ({"type", "value"} in JSON), which
+    -- jsonb_populate_record would leave empty, so the operation is rebuilt from its JSON and cast: the function
+    -- gets the action that was carried, and the real time of an expiration (see hive.nft_list in types.sql).
+    WHEN 37 THEN EXECUTE format('SELECT %I.%I($1, jsonb_build_object(''type'', ''nft_operation'', ''value'', $1.body_value)::hafd.operation::hive.nft_operation)', namespace, proc) USING op;
     WHEN 38 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.set_reset_account_operation, $1.body_value))', namespace, proc) USING op;
     WHEN 39 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.claim_reward_balance_operation, $1.body_value))', namespace, proc) USING op;
     WHEN 40 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.delegate_vesting_shares_operation, $1.body_value))', namespace, proc) USING op;
@@ -109,6 +112,8 @@ BEGIN
     WHEN 90 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.escrow_rejected_operation, $1.body_value))', namespace, proc) USING op;
     WHEN 91 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.proxy_cleared_operation, $1.body_value))', namespace, proc) USING op;
     WHEN 92 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.declined_voting_rights_operation, $1.body_value))', namespace, proc) USING op;
+    WHEN 93 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.nft_sold_operation, $1.body_value))', namespace, proc) USING op;
+    WHEN 94 THEN EXECUTE format('SELECT %I.%I($1, jsonb_populate_record(NULL::hive.nft_royalty_operation, $1.body_value))', namespace, proc) USING op;
     ELSE RAISE 'Invalid operation type %', op.op_type_id;
   END CASE;
 END;

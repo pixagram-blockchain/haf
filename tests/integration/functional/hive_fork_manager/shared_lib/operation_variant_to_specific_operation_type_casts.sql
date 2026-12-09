@@ -725,19 +725,65 @@ END;
 $BODY$
 ;
 
-DROP PROCEDURE IF EXISTS check_operation_to_reset_account_operation;
-CREATE PROCEDURE check_operation_to_reset_account_operation()
+-- Pixa: operation 37 is nft_operation since pixacore 1.31.0 (hardfork 31)
+DROP PROCEDURE IF EXISTS check_operation_to_nft_operation;
+CREATE PROCEDURE check_operation_to_nft_operation()
 LANGUAGE 'plpgsql'
 AS
 $BODY$
 DECLARE
-  op hive.reset_account_operation;
+  op hive.nft_operation;
+  raw hafd.operation;
 BEGIN
-  raise notice 'checking conversion to reset_account_operation';
-  op := '{"type": "reset_account_operation","value": {"account_to_reset": "tulpa","new_owner_authority": {"account_auths": [],"key_auths": [["STM6wxeXR9kg8uu7vX5LS4HBgKw8sdqHBpzAaacqPwPxYfRx9h5bS",2]],"weight_threshold": 1},"reset_account": "nalesnik"}}'::JSONB::hafd.operation::hive.reset_account_operation;
-  ASSERT (select op.reset_account = 'nalesnik'), format('Unexpected value of reset_account_operation.reset_account: %s', op.reset_account);
-  ASSERT (select op.account_to_reset = 'tulpa'), format('Unexpected value of reset_account_operation.account_to_reset: %s', op.account_to_reset);
-  ASSERT (select op.new_owner_authority = '(1,"{}","{""(STM6wxeXR9kg8uu7vX5LS4HBgKw8sdqHBpzAaacqPwPxYfRx9h5bS, 2)""}")'::hive.authority), format('Unexpected value of reset_account_operation.new_owner_authority: %s', op.new_owner_authority);
+  raise notice 'checking conversion to nft_operation (nft_mint)';
+  op := '{"type": "nft_operation","value": {"account": "alice","action": {"type": "nft_mint","value": {"permlink": "my-artwork","editions": 10000,"royalty": 2500,"license": "Licence « tous droits réservés »","fee": {"amount": "10000000","nai": "@@000000013","precision": 3},"extensions": []}},"extensions": []}}'::JSONB::hafd.operation::hive.nft_operation;
+  ASSERT (select op.account = 'alice'), format('Unexpected value of nft_operation.account: %s', op.account);
+  ASSERT (select ((op.action).nft_mint).permlink = 'my-artwork'), format('Unexpected value of nft_mint.permlink: %s', ((op.action).nft_mint).permlink);
+  ASSERT (select ((op.action).nft_mint).editions = 10000), format('Unexpected value of nft_mint.editions: %s', ((op.action).nft_mint).editions);
+  ASSERT (select ((op.action).nft_mint).royalty = 2500), format('Unexpected value of nft_mint.royalty: %s', ((op.action).nft_mint).royalty);
+  ASSERT (select ((op.action).nft_mint).license = 'Licence « tous droits réservés »'), format('Unexpected value of nft_mint.license: %s', ((op.action).nft_mint).license);
+  ASSERT (select ((op.action).nft_mint).fee = '(10000000,3,@@000000013)'::hive.asset), format('Unexpected value of nft_mint.fee: %s', ((op.action).nft_mint).fee);
+  ASSERT (select ((op.action).nft_mint).extensions = '{}'), format('Unexpected value of nft_mint.extensions: %s', ((op.action).nft_mint).extensions);
+  ASSERT (select (op.action).nft_list IS NULL AND (op.action).nft_unlist IS NULL AND (op.action).nft_buy IS NULL AND (op.action).nft_transfer IS NULL), format('A mint carries one action: %s', op.action);
+  ASSERT (select op.extensions = '{}'), format('Unexpected value of nft_operation.extensions: %s', op.extensions);
+
+  raise notice 'checking conversion to nft_operation (nft_list that ends on a date)';
+  op := '{"type": "nft_operation","value": {"account": "bob","action": {"type": "nft_list","value": {"author": "alice","permlink": "my-artwork","edition": 3,"price": {"amount": "50000","nai": "@@000000013","precision": 3},"expiration": "2027-02-01T00:00:00","extensions": []}},"extensions": []}}'::JSONB::hafd.operation::hive.nft_operation;
+  ASSERT (select op.account = 'bob'), format('Unexpected value of nft_operation.account: %s', op.account);
+  ASSERT (select ((op.action).nft_list).author = 'alice'), format('Unexpected value of nft_list.author: %s', ((op.action).nft_list).author);
+  ASSERT (select ((op.action).nft_list).permlink = 'my-artwork'), format('Unexpected value of nft_list.permlink: %s', ((op.action).nft_list).permlink);
+  ASSERT (select ((op.action).nft_list).edition = 3), format('Unexpected value of nft_list.edition: %s', ((op.action).nft_list).edition);
+  ASSERT (select ((op.action).nft_list).price = '(50000,3,@@000000013)'::hive.asset), format('Unexpected value of nft_list.price: %s', ((op.action).nft_list).price);
+  ASSERT (select ((op.action).nft_list).expiration = '2027-02-01 00:00:00'::timestamp), format('Unexpected value of nft_list.expiration: %s', ((op.action).nft_list).expiration);
+  ASSERT (select (op.action).nft_mint IS NULL AND (op.action).nft_unlist IS NULL AND (op.action).nft_buy IS NULL AND (op.action).nft_transfer IS NULL), format('An offer carries one action: %s', op.action);
+
+  -- The node writes a time after 2038-01-19T03:14:07 as a date before 1970 (fc counts in 32 signed bits):
+  -- an offer that never expires, which is also what an offer without expiration is, reads 1969-12-31T23:59:59
+  -- in JSON. The typed value is the time itself.
+  raise notice 'checking conversion to nft_operation (nft_list that never expires)';
+  raw := '{"type": "nft_operation","value": {"account": "alice","action": {"type": "nft_list","value": {"author": "alice","permlink": "my-artwork","edition": 0,"price": {"amount": "10000","nai": "@@000000013","precision": 3}}},"extensions": []}}'::JSONB::hafd.operation;
+  ASSERT (select raw::jsonb #>> '{value,action,value,expiration}' = '1969-12-31T23:59:59'), format('Unexpected JSON of an expiration left out: %s', raw::jsonb);
+  ASSERT (select raw = '{"type": "nft_operation","value": {"account": "alice","action": {"type": "nft_list","value": {"author": "alice","permlink": "my-artwork","edition": 0,"price": {"amount": "10000","nai": "@@000000013","precision": 3},"expiration": "1969-12-31T23:59:59","extensions": []}},"extensions": []}}'::JSONB::hafd.operation), 'The JSON the node writes for never is read back as the same operation';
+  op := raw::hive.nft_operation;
+  ASSERT (select ((op.action).nft_list).edition = 0), format('Unexpected value of nft_list.edition: %s', ((op.action).nft_list).edition);
+  ASSERT (select ((op.action).nft_list).expiration = '2106-02-07 06:28:15'::timestamp), format('Unexpected value of an expiration that never comes: %s', ((op.action).nft_list).expiration);
+  op := '{"type": "nft_operation","value": {"account": "alice","action": {"type": "nft_list","value": {"author": "alice","permlink": "my-artwork","edition": 8,"price": {"amount": "30000","nai": "@@000000013","precision": 3},"expiration": "1935-12-23T10:22:56","extensions": []}},"extensions": []}}'::JSONB::hafd.operation::hive.nft_operation;
+  ASSERT (select ((op.action).nft_list).expiration = '2072-01-28 16:51:12'::timestamp), format('Unexpected value of an expiration after 2038: %s', ((op.action).nft_list).expiration);
+
+  raise notice 'checking conversion to nft_operation (nft_unlist)';
+  op := '{"type": "nft_operation","value": {"account": "alice","action": {"type": "nft_unlist","value": {"author": "alice","permlink": "my-artwork","edition": 0,"extensions": []}},"extensions": []}}'::JSONB::hafd.operation::hive.nft_operation;
+  ASSERT (select (op.action).nft_unlist = '(alice,my-artwork,0,{})'::hive.nft_unlist), format('Unexpected value of nft_operation.action: %s', op.action);
+  ASSERT (select (op.action).nft_mint IS NULL AND (op.action).nft_list IS NULL AND (op.action).nft_buy IS NULL AND (op.action).nft_transfer IS NULL), format('A withdrawal carries one action: %s', op.action);
+
+  raise notice 'checking conversion to nft_operation (nft_buy)';
+  op := '{"type": "nft_operation","value": {"account": "carol","action": {"type": "nft_buy","value": {"author": "alice","permlink": "my-artwork","edition": 1,"price": {"amount": "75000","nai": "@@000000013","precision": 3},"extensions": []}},"extensions": []}}'::JSONB::hafd.operation::hive.nft_operation;
+  ASSERT (select op.account = 'carol'), format('Unexpected value of nft_operation.account: %s', op.account);
+  ASSERT (select (op.action).nft_buy = '(alice,my-artwork,1,"(75000,3,@@000000013)",{})'::hive.nft_buy), format('Unexpected value of nft_operation.action: %s', op.action);
+
+  raise notice 'checking conversion to nft_operation (nft_transfer)';
+  op := '{"type": "nft_operation","value": {"account": "carol","action": {"type": "nft_transfer","value": {"author": "alice","permlink": "my-artwork","edition": 1,"to": "null","extensions": []}},"extensions": []}}'::JSONB::hafd.operation::hive.nft_operation;
+  ASSERT (select ((op.action).nft_transfer)."to" = 'null'), format('Unexpected value of nft_transfer.to: %s', ((op.action).nft_transfer)."to");
+  ASSERT (select (op.action).nft_transfer = '(alice,my-artwork,1,null,{})'::hive.nft_transfer), format('Unexpected value of nft_operation.action: %s', op.action);
 END;
 $BODY$
 ;
@@ -1733,6 +1779,48 @@ END;
 $BODY$
 ;
 
+-- Pixa: virtual operations 93 and 94 (pixacore 1.31.0, hardfork 31)
+DROP PROCEDURE IF EXISTS check_operation_to_nft_sold_operation;
+CREATE PROCEDURE check_operation_to_nft_sold_operation()
+LANGUAGE 'plpgsql'
+AS
+$BODY$
+DECLARE
+  op hive.nft_sold_operation;
+BEGIN
+  raise notice 'checking conversion to nft_sold_operation';
+  op := '{"type": "nft_sold_operation","value": {"seller": "bob","buyer": "carol","author": "alice","permlink": "my-artwork","edition": 1,"price": {"amount": "75000","nai": "@@000000013","precision": 3},"royalty": {"amount": "7500","nai": "@@000000013","precision": 3}}}'::JSONB::hafd.operation::hive.nft_sold_operation;
+  ASSERT (select op.seller = 'bob'), format('Unexpected value of nft_sold_operation.seller: %s', op.seller);
+  ASSERT (select op.buyer = 'carol'), format('Unexpected value of nft_sold_operation.buyer: %s', op.buyer);
+  ASSERT (select op.author = 'alice'), format('Unexpected value of nft_sold_operation.author: %s', op.author);
+  ASSERT (select op.permlink = 'my-artwork'), format('Unexpected value of nft_sold_operation.permlink: %s', op.permlink);
+  ASSERT (select op.edition = 1), format('Unexpected value of nft_sold_operation.edition: %s', op.edition);
+  ASSERT (select op.price = '(75000,3,@@000000013)'::hive.asset), format('Unexpected value of nft_sold_operation.price: %s', op.price);
+  ASSERT (select op.royalty = '(7500,3,@@000000013)'::hive.asset), format('Unexpected value of nft_sold_operation.royalty: %s', op.royalty);
+END;
+$BODY$
+;
+
+DROP PROCEDURE IF EXISTS check_operation_to_nft_royalty_operation;
+CREATE PROCEDURE check_operation_to_nft_royalty_operation()
+LANGUAGE 'plpgsql'
+AS
+$BODY$
+DECLARE
+  op hive.nft_royalty_operation;
+BEGIN
+  raise notice 'checking conversion to nft_royalty_operation';
+  op := '{"type": "nft_royalty_operation","value": {"creator": "alice","seller": "bob","buyer": "carol","permlink": "my-artwork","edition": 10000,"royalty": {"amount": "7500","nai": "@@000000013","precision": 3}}}'::JSONB::hafd.operation::hive.nft_royalty_operation;
+  ASSERT (select op.creator = 'alice'), format('Unexpected value of nft_royalty_operation.creator: %s', op.creator);
+  ASSERT (select op.seller = 'bob'), format('Unexpected value of nft_royalty_operation.seller: %s', op.seller);
+  ASSERT (select op.buyer = 'carol'), format('Unexpected value of nft_royalty_operation.buyer: %s', op.buyer);
+  ASSERT (select op.permlink = 'my-artwork'), format('Unexpected value of nft_royalty_operation.permlink: %s', op.permlink);
+  ASSERT (select op.edition = 10000), format('Unexpected value of nft_royalty_operation.edition: %s', op.edition);
+  ASSERT (select op.royalty = '(7500,3,@@000000013)'::hive.asset), format('Unexpected value of nft_royalty_operation.royalty: %s', op.royalty);
+END;
+$BODY$
+;
+
 DROP PROCEDURE IF EXISTS haf_admin_test_when;
 CREATE PROCEDURE haf_admin_test_when()
     LANGUAGE 'plpgsql'
@@ -1778,7 +1866,7 @@ BEGIN
   CALL check_operation_to_recover_account_operation();
   CALL check_operation_to_recurrent_transfer_operation();
   CALL check_operation_to_request_account_recovery_operation();
-  CALL check_operation_to_reset_account_operation();
+  CALL check_operation_to_nft_operation();
   CALL check_operation_to_set_reset_account_operation();
   CALL check_operation_to_set_withdraw_vesting_route_operation();
   CALL check_operation_to_transfer_from_savings_operation();
@@ -1835,6 +1923,8 @@ BEGIN
   CALL check_operation_to_escrow_rejected_operation();
   CALL check_operation_to_proxy_cleared_operation();
   CALL check_operation_to_declined_voting_rights_operation();
+  CALL check_operation_to_nft_sold_operation();
+  CALL check_operation_to_nft_royalty_operation();
 END;
 $BODY$
 ;

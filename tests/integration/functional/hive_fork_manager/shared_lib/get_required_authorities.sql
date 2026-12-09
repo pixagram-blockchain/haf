@@ -528,17 +528,31 @@ PERFORM assert_get_required_authorities(
     'Broken get_required_authorities result for request_account_recovery_operation'
   );
 
+  -- Pixa: operation 37 is nft_operation since pixacore 1.31.0; every action takes the active authority
   PERFORM assert_get_required_authorities(
     '{
-      "type":"reset_account_operation",
+      "type":"nft_operation",
       "value":{
-        "reset_account":"resetter",
-        "account_to_reset":"bob",
-        "new_owner_authority":{"weight_threshold":1,"account_auths":[],"key_auths":[["STM1111111111111111111111111111111114T1Anm",1]]}
+        "account":"alice",
+        "action":{"type":"nft_mint","value":{"permlink":"my-artwork","editions":5,"royalty":1000,"license":"PIXA_LICENSE/1.0","fee":{"amount":"5000","precision":3,"nai":"@@000000013"},"extensions":[]}},
+        "extensions":[]
       }
     }',
-    '{"(resetter,active)"}',
-    'Broken get_required_authorities result for reset_account_operation'
+    '{"(alice,active)"}',
+    'Broken get_required_authorities result for nft_operation (nft_mint)'
+  );
+
+  PERFORM assert_get_required_authorities(
+    '{
+      "type":"nft_operation",
+      "value":{
+        "account":"carol",
+        "action":{"type":"nft_buy","value":{"author":"alice","permlink":"my-artwork","edition":0,"price":{"amount":"10000","precision":3,"nai":"@@000000013"},"extensions":[]}},
+        "extensions":[]
+      }
+    }',
+    '{"(carol,active)"}',
+    'Broken get_required_authorities result for nft_operation (nft_buy)'
   );
 
   PERFORM assert_get_required_authorities(

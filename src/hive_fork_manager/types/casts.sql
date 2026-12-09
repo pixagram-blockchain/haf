@@ -142,8 +142,8 @@ CREATE CAST (hafd.operation AS hive.request_account_recovery_operation)
   WITH FUNCTION hive._operation_to_request_account_recovery_operation
   AS ASSIGNMENT;
 
-CREATE CAST (hafd.operation AS hive.reset_account_operation)
-  WITH FUNCTION hive._operation_to_reset_account_operation
+CREATE CAST (hafd.operation AS hive.nft_operation)
+  WITH FUNCTION hive._operation_to_nft_operation
   AS ASSIGNMENT;
 
 CREATE CAST (hafd.operation AS hive.set_reset_account_operation)
@@ -368,4 +368,12 @@ CREATE CAST (hafd.operation AS hive.proxy_cleared_operation)
 
 CREATE CAST (hafd.operation AS hive.declined_voting_rights_operation)
   WITH FUNCTION hive._operation_to_declined_voting_rights_operation
+  AS ASSIGNMENT;
+
+CREATE CAST (hafd.operation AS hive.nft_sold_operation)
+  WITH FUNCTION hive._operation_to_nft_sold_operation
+  AS ASSIGNMENT;
+
+CREATE CAST (hafd.operation AS hive.nft_royalty_operation)
+  WITH FUNCTION hive._operation_to_nft_royalty_operation
   AS ASSIGNMENT;

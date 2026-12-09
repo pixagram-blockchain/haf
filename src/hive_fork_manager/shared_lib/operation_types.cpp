@@ -67,6 +67,7 @@ Datum to_datum(const hive::protocol::recurrent_transfer_extensions_type& extensi
 Datum to_datum(const hive::protocol::comment_options_extensions_type& extensions);
 Datum to_datum(const hive::protocol::pow2_work& work);
 Datum to_datum(const hive::protocol::update_proposal_extensions_type& extensions);
+Datum to_datum(const hive::protocol::nft_action& action);
 
 template<typename Iter>
 Datum make_sql_array(Iter first, Iter last, const fc::string& namespace_name, const fc::string& type_name);
@@ -619,6 +620,40 @@ Datum to_datum(const hive::protocol::update_proposal_extensions_type& extensions
   PG_RETURN_DATUM(HeapTupleGetDatum(tuple));
 }
 
+// Pixa: the action of an nft_operation (pixacore hardfork 31). Like the other variants, it is a row with
+// one column for each alternative, in the order of the variant; the action the operation carries is set.
+struct nft_action_to_datum_visitor
+{
+  using result_type = void;
+
+  nft_action_to_datum_visitor(Datum* values, bool* nulls) : values(values), nulls(nulls)
+  {}
+  template<typename Action>
+  void operator()(const Action& specific) const
+  {
+    const int column = hive::protocol::nft_action::tag<Action>::value;
+    values[column] = to_datum(specific);
+    nulls[column] = false;
+  }
+private:
+  Datum* values;
+  bool* nulls;
+};
+
+Datum to_datum(const hive::protocol::nft_action& action)
+{
+  TupleDesc desc = RelationNameGetTupleDesc("hive.nft_action");
+  BlessTupleDesc(desc);
+  constexpr int action_count = 5; // nft_mint, nft_list, nft_unlist, nft_buy, nft_transfer
+  FC_ASSERT(hive::protocol::nft_action::count() == action_count, "Fatal: nft_action has ${n} alternatives", ("n", hive::protocol::nft_action::count()));
+  FC_ASSERT(desc->natts == action_count, "Fatal: mismatch between the alternatives of nft_action and the columns of hive.nft_action");
+  Datum values[action_count] = {};
+  bool nulls[action_count] = {true, true, true, true, true};
+  action.visit(nft_action_to_datum_visitor(values, nulls));
+  HeapTuple tuple = heap_form_tuple(desc, values, nulls);
+  PG_RETURN_DATUM(HeapTupleGetDatum(tuple));
+}
+
 template<typename T>
 Datum operation_to(_operation* op)
 {
@@ -902,11 +937,12 @@ extern "C"
     return operation_to<hive::protocol::request_account_recovery_operation>(op);
   }
 
-  PG_FUNCTION_INFO_V1( operation_to_reset_account_operation );
-  Datum operation_to_reset_account_operation( PG_FUNCTION_ARGS )
+  // Pixa: operation 37 is nft_operation since pixacore 1.31.0 (it was the never used reset_account_operation)
+  PG_FUNCTION_INFO_V1( operation_to_nft_operation );
+  Datum operation_to_nft_operation( PG_FUNCTION_ARGS )
   {
     _operation* op = PG_GETARG_HIVE_OPERATION_PP( 0 );
-    return operation_to<hive::protocol::reset_account_operation>(op);
+    return operation_to<hive::protocol::nft_operation>(op);
   }
 
   PG_FUNCTION_INFO_V1( operation_to_set_reset_account_operation );
@@ -1299,5 +1335,19 @@ extern "C"
   {
     _operation* op = PG_GETARG_HIVE_OPERATION_PP( 0 );
     return operation_to<hive::protocol::declined_voting_rights_operation>(op);
+  }
+
+  PG_FUNCTION_INFO_V1( operation_to_nft_sold_operation );
+  Datum operation_to_nft_sold_operation( PG_FUNCTION_ARGS )
+  {
+    _operation* op = PG_GETARG_HIVE_OPERATION_PP( 0 );
+    return operation_to<hive::protocol::nft_sold_operation>(op);
+  }
+
+  PG_FUNCTION_INFO_V1( operation_to_nft_royalty_operation );
+  Datum operation_to_nft_royalty_operation( PG_FUNCTION_ARGS )
+  {
+    _operation* op = PG_GETARG_HIVE_OPERATION_PP( 0 );
+    return operation_to<hive::protocol::nft_royalty_operation>(op);
   }
 }

@@ -214,11 +214,12 @@ CREATE OR REPLACE FUNCTION hive._operation_to_request_account_recovery_operation
 AS 'MODULE_PATHNAME',
 'operation_to_request_account_recovery_operation';
 
-CREATE OR REPLACE FUNCTION hive._operation_to_reset_account_operation(
+-- Pixa: operation 37 is nft_operation since pixacore 1.31.0
+CREATE OR REPLACE FUNCTION hive._operation_to_nft_operation(
   hafd.operation
-) RETURNS hive.reset_account_operation LANGUAGE c IMMUTABLE STRICT PARALLEL SAFE
+) RETURNS hive.nft_operation LANGUAGE c IMMUTABLE STRICT PARALLEL SAFE
 AS 'MODULE_PATHNAME',
-'operation_to_reset_account_operation';
+'operation_to_nft_operation';
 
 CREATE OR REPLACE FUNCTION hive._operation_to_set_reset_account_operation(
   hafd.operation
@@ -555,4 +556,16 @@ CREATE OR REPLACE FUNCTION hive._operation_to_declined_voting_rights_operation(
 ) RETURNS hive.declined_voting_rights_operation LANGUAGE c IMMUTABLE STRICT PARALLEL SAFE
 AS 'MODULE_PATHNAME',
 'operation_to_declined_voting_rights_operation';
+
+CREATE OR REPLACE FUNCTION hive._operation_to_nft_sold_operation(
+  hafd.operation
+) RETURNS hive.nft_sold_operation LANGUAGE c IMMUTABLE STRICT PARALLEL SAFE
+AS 'MODULE_PATHNAME',
+'operation_to_nft_sold_operation';
+
+CREATE OR REPLACE FUNCTION hive._operation_to_nft_royalty_operation(
+  hafd.operation
+) RETURNS hive.nft_royalty_operation LANGUAGE c IMMUTABLE STRICT PARALLEL SAFE
+AS 'MODULE_PATHNAME',
+'operation_to_nft_royalty_operation';
 
