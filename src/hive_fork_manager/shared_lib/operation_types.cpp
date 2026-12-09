@@ -16,6 +16,7 @@
 extern "C" {
 #include "funcapi.h"
 #include <utils/syscache.h>
+#include <utils/timestamp.h>
 #include <catalog/pg_type_d.h>
 #include <catalog/pg_namespace_d.h>
 }
@@ -157,8 +158,12 @@ Datum to_datum(const fc::sha256& value)
 }
 Datum to_datum(const fc::time_point_sec& value)
 {
-  const auto str = static_cast<fc::string>(value);
-  return PsqlTools::PsqlUtils::cxx_direct_call_pg(timestamp_in, CStringGetDatum(str.c_str()), ObjectIdGetDatum(InvalidOid), Int32GetDatum(-1));
+  // Pixa: the timestamp is built from the seconds, not from fc's text. fc counts in 32 signed bits when it
+  // writes a time, so the text of a time after 2038-01-19T03:14:07 is 2^32 seconds early: the expiration of
+  // an NFT offer that never expires (time_point_sec::maximum()) would come out as 1969-12-31 23:59:59.
+  const int64_t seconds_since_2000 =
+    int64_t( value.sec_since_epoch() ) - int64_t( POSTGRES_EPOCH_JDATE - UNIX_EPOCH_JDATE ) * SECS_PER_DAY;
+  return TimestampGetDatum( seconds_since_2000 * USECS_PER_SEC );
 }
 template<typename T>
 std::optional<Datum> to_datum(const fc::safe<T>& value)
