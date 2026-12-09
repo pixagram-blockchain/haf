@@ -79,6 +79,20 @@ BEGIN
   ASSERT ( SELECT array_agg( a ORDER BY a ) FROM hive.get_impacted_accounts( '{"type": "nft_sold_operation","value": {"seller": "bob","buyer": "carol","author": "alice","permlink": "my-artwork","edition": 1,"price": {"amount": "75000","nai": "@@000000013","precision": 3},"royalty": {"amount": "7500","nai": "@@000000013","precision": 3}}}'::jsonb::hafd.operation ) a ) = ARRAY[ 'alice', 'bob', 'carol' ], 'accounts of a sale';
   ASSERT ( SELECT array_agg( a ORDER BY a ) FROM hive.get_impacted_accounts( '{"type": "nft_royalty_operation","value": {"creator": "alice","seller": "bob","buyer": "carol","permlink": "my-artwork","edition": 1,"royalty": {"amount": "7500","nai": "@@000000013","precision": 3}}}'::jsonb::hafd.operation ) a ) = ARRAY[ 'alice', 'bob' ], 'accounts of a royalty';
 
+  -- the balances an operation moves, as the node reports them: the fee of a mint leaves the minter for null,
+  -- a sale takes the price from the buyer and gives the seller the price less the royalty, the creator the royalty
+  ASSERT ( SELECT string_agg( format( '%s %s %s', b.account_name, b.amount, b.asset_symbol_nai ), '; ' ORDER BY b.account_name )
+           FROM public.nft_ops o, hive.get_impacted_balances( jsonb_build_object( 'type', 'nft_operation', 'value', o.body_value )::hafd.operation, FALSE ) b
+           WHERE o.id = 1 ) = 'alice -5000 13; null 5000 13', 'balances moved by a mint';
+  ASSERT ( SELECT string_agg( format( '%s %s %s', b.account_name, b.amount, b.asset_symbol_nai ), '; ' ORDER BY b.account_name )
+           FROM public.nft_ops o, hive.get_impacted_balances( jsonb_build_object( 'type', 'nft_sold_operation', 'value', o.body_value )::hafd.operation, FALSE ) b
+           WHERE o.id = 4 ) = 'bob 67500 13; carol -75000 13', 'balances moved by a sale';
+  ASSERT ( SELECT string_agg( format( '%s %s %s', b.account_name, b.amount, b.asset_symbol_nai ), '; ' ORDER BY b.account_name )
+           FROM public.nft_ops o, hive.get_impacted_balances( jsonb_build_object( 'type', 'nft_royalty_operation', 'value', o.body_value )::hafd.operation, FALSE ) b
+           WHERE o.id = 5 ) = 'alice 7500 13', 'balance moved by a royalty';
+  ASSERT ( SELECT count(*) FROM public.nft_ops o, hive.get_impacted_balances( jsonb_build_object( 'type', 'nft_operation', 'value', o.body_value )::hafd.operation, FALSE ) b
+           WHERE o.id IN ( 2, 3, 6, 7 ) ) = 0, 'an offer, a purchase, a transfer and a withdrawal move no balance by themselves';
+
   -- an operation of a type that is not known is refused, as before
   BEGIN
     PERFORM hive.process_operation( o, 'public', 'on_nft' ) FROM ( SELECT 8 AS id, 95::SMALLINT AS op_type_id, '{}'::JSONB AS body_value ) o;
