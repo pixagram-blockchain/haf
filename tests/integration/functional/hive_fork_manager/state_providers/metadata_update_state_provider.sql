@@ -139,7 +139,7 @@ BEGIN
                     "account_auths": [],
                     "key_auths": [
                         [
-                            "STM7ASBXDHEqM6mFo5eWWqn3EQUQVozAHo5BykoHzPwjFqnWtErqP",
+                            "PIX7ASBXDHEqM6mFo5eWWqn3EQUQVozAHo5BykoHzPwjFqnWtErqP",
                             1
                         ]
                     ]
@@ -149,7 +149,7 @@ BEGIN
                     "account_auths": [],
                     "key_auths": [
                         [
-                            "STM6AmN98Z69K4aAAxTeUmddiVK8dTAPtEUULeZMUPZHDMAtz7L46",
+                            "PIX6AmN98Z69K4aAAxTeUmddiVK8dTAPtEUULeZMUPZHDMAtz7L46",
                             1
                         ]
                     ]
@@ -159,12 +159,12 @@ BEGIN
                     "account_auths": [],
                     "key_auths": [
                         [
-                            "STM6CiTK6H9PbB97qASd3XRPv27aidddGtaYJ6ygcnArjcty4VAXR",
+                            "PIX6CiTK6H9PbB97qASd3XRPv27aidddGtaYJ6ygcnArjcty4VAXR",
                             1
                         ]
                     ]
                 },
-                "memo_key": "STM84bJQnKmM7rMAbsFPXZpQTQi5rBscbpuXkJ6XuVYEundE2Q1yx",
+                "memo_key": "PIX84bJQnKmM7rMAbsFPXZpQTQi5rBscbpuXkJ6XuVYEundE2Q1yx",
                 "json_metadata": "{}"
             }'::jsonb),
 
@@ -192,7 +192,7 @@ BEGIN
                     "account_auths": [],
                     "key_auths": [
                         [
-                            "STM85c4CYb7pzdRZspo8GuRGJoA9fSS5d9Q98u5WmDct5qtjQqnLy",
+                            "PIX85c4CYb7pzdRZspo8GuRGJoA9fSS5d9Q98u5WmDct5qtjQqnLy",
                             1
                         ]
                     ]
@@ -202,7 +202,7 @@ BEGIN
                     "account_auths": [],
                     "key_auths": [
                         [
-                            "STM7GizTZAW9ehv1p7CyfNS8JEwVSFZZJWGNY9UZBhNzD3iaWSzAS",
+                            "PIX7GizTZAW9ehv1p7CyfNS8JEwVSFZZJWGNY9UZBhNzD3iaWSzAS",
                             1
                         ]
                     ]
@@ -212,12 +212,12 @@ BEGIN
                     "account_auths": [],
                     "key_auths": [
                         [
-                            "STM6d8pyy352Zd5ZFSpajhkL4aUxTDpZXb1XGqA3vJjxLce8UU9w9",
+                            "PIX6d8pyy352Zd5ZFSpajhkL4aUxTDpZXb1XGqA3vJjxLce8UU9w9",
                             1
                         ]
                     ]
                 },
-                "memo_key": "STM6NrLK9cwh9aAdouhSL3KhucAXU4ejReXF1vPvCeWXKrisMcoa8",
+                "memo_key": "PIX6NrLK9cwh9aAdouhSL3KhucAXU4ejReXF1vPvCeWXKrisMcoa8",
                 "json_metadata": "\"\""
             }'::jsonb),
 
@@ -236,7 +236,7 @@ BEGIN
                     "account_auths": [],
                     "key_auths": [
                         [
-                            "STM5UPaZLPAdRTqhE4ymrRLYsVVxdARwXrjgnsxpgnGYxEZ4jUhwm",
+                            "PIX5UPaZLPAdRTqhE4ymrRLYsVVxdARwXrjgnsxpgnGYxEZ4jUhwm",
                             1
                         ]
                     ]
@@ -246,7 +246,7 @@ BEGIN
                     "account_auths": [],
                     "key_auths": [
                         [
-                            "STM7renP4Af8yCHxmFoHsGzAJRGfdmQ9HKsXuRZQJkJtRxDWCTP5Q",
+                            "PIX7renP4Af8yCHxmFoHsGzAJRGfdmQ9HKsXuRZQJkJtRxDWCTP5Q",
                             1
                         ]
                     ]
@@ -256,12 +256,12 @@ BEGIN
                     "account_auths": [],
                     "key_auths": [
                         [
-                            "STM6ockHtuumKLqYRaN4e9PwsML82srpSMTTH6WS3AfsoQEbJFJnn",
+                            "PIX6ockHtuumKLqYRaN4e9PwsML82srpSMTTH6WS3AfsoQEbJFJnn",
                             1
                         ]
                     ]
                 },
-                "memo_key": "STM5eK3sJ42oUd6KB5AZU5AHXdxBBK6tcfw69rTx7phnHH3yBmQxk",
+                "memo_key": "PIX5eK3sJ42oUd6KB5AZU5AHXdxBBK6tcfw69rTx7phnHH3yBmQxk",
                 "json_metadata": "{}"
             }'::jsonb),
 
@@ -280,7 +280,7 @@ BEGIN
                     "account_auths": [],
                     "key_auths": [
                         [
-                            "STM7kstoZ2obmu5PcTYd9oAGeS9At5XcGYTtsL5sWjRM5VYG2bK3M",
+                            "PIX7kstoZ2obmu5PcTYd9oAGeS9At5XcGYTtsL5sWjRM5VYG2bK3M",
                             1
                         ]
                     ]
@@ -290,7 +290,7 @@ BEGIN
                     "account_auths": [],
                     "key_auths": [
                         [
-                            "STM7xG5iWYDyaKsjj455s4cR32Eud9wGphKr6Tia3SkJvRUqZEyux",
+                            "PIX7xG5iWYDyaKsjj455s4cR32Eud9wGphKr6Tia3SkJvRUqZEyux",
                             1
                         ]
                     ]
@@ -300,12 +300,12 @@ BEGIN
                     "account_auths": [],
                     "key_auths": [
                         [
-                            "STM5pLwuFQs9i75tP2oiCDi6GwgRPP2pawq6TAcEVF9ydhNGweNtB",
+                            "PIX5pLwuFQs9i75tP2oiCDi6GwgRPP2pawq6TAcEVF9ydhNGweNtB",
                             1
                         ]
                     ]
                 },
-                "memo_key": "STM5Da24pp7ZztCipiUjp32eYxHXiQPDApY43PiMTfs9ivbhBrdgX",
+                "memo_key": "PIX5Da24pp7ZztCipiUjp32eYxHXiQPDApY43PiMTfs9ivbhBrdgX",
                 "json_metadata": "{\"profile\":{\"about\":\"This account was instantly created via @hivewallet.app - available for iOS and Android!\",\"website\":\"https://hivewallet.app\"}}"
             }'::jsonb
         ),
@@ -335,7 +335,7 @@ BEGIN
                     ],
                     "key_auths": [
                         [
-                            "STM82hFUKjN2j8KGqQ8rz9YgFAbMrWFuCPkabtrAnUfV2JQshNPLz",
+                            "PIX82hFUKjN2j8KGqQ8rz9YgFAbMrWFuCPkabtrAnUfV2JQshNPLz",
                             1
                         ]
                     ]
@@ -350,7 +350,7 @@ BEGIN
                     ],
                     "key_auths": [
                         [
-                            "STM78mV5drS6a5SredobAJXvzZv7tvBo4Cj15rumRcBtMzTWT173a",
+                            "PIX78mV5drS6a5SredobAJXvzZv7tvBo4Cj15rumRcBtMzTWT173a",
                             1
                         ]
                     ]
@@ -365,12 +365,12 @@ BEGIN
                     ],
                     "key_auths": [
                         [
-                            "STM6ZVzWQvbYSzVpY2PRJHu7QSASVy8aB8xSVcJgx5seYGHPFvJkZ",
+                            "PIX6ZVzWQvbYSzVpY2PRJHu7QSASVy8aB8xSVcJgx5seYGHPFvJkZ",
                             1
                         ]
                     ]
                 },
-                "memo_key": "STM7o1DigBaUEF28n2ap5PeY9Jqhndz3zWmF7xZ3zfRgSqeLaMnyA",
+                "memo_key": "PIX7o1DigBaUEF28n2ap5PeY9Jqhndz3zWmF7xZ3zfRgSqeLaMnyA",
                 "json_metadata": "{\"owner\":\"genievot\"}",
                 "extensions": []
             }'::jsonb
@@ -394,7 +394,7 @@ BEGIN
                     "account_auths": [],
                     "key_auths": [
                         [
-                            "STM6RxYLCcVSFtscWcV9813Ag28bd57fRsGHRB8GRwvo8FoCJ7Rgt",
+                            "PIX6RxYLCcVSFtscWcV9813Ag28bd57fRsGHRB8GRwvo8FoCJ7Rgt",
                             1
                         ]
                     ]
@@ -404,7 +404,7 @@ BEGIN
                     "account_auths": [],
                     "key_auths": [
                         [
-                            "STM7XDpuiCbACR1s1rX8qdbv3jJ4yA9BksTaCEoAAa4NWM7fjSdCf",
+                            "PIX7XDpuiCbACR1s1rX8qdbv3jJ4yA9BksTaCEoAAa4NWM7fjSdCf",
                             1
                         ]
                     ]
@@ -443,12 +443,12 @@ BEGIN
                     ],
                     "key_auths": [
                         [
-                            "STM8BhQrZ8NYG9LXPsDohBtdDhW9ojn2y9Zj8kXcL1EP54Y5jD1BW",
+                            "PIX8BhQrZ8NYG9LXPsDohBtdDhW9ojn2y9Zj8kXcL1EP54Y5jD1BW",
                             1
                         ]
                     ]
                 },
-                "memo_key": "STM6jwfUrLcnd47hX87JQv6Q78UwUZm7RPAfjqjtQ2K7793Jsjuoy",
+                "memo_key": "PIX6jwfUrLcnd47hX87JQv6Q78UwUZm7RPAfjqjtQ2K7793Jsjuoy",
                 "json_metadata": "{\"beneficiaries\":[{\"name\":\"threespeak\",\"weight\":100,\"label\":\"creator\"},{\"name\":\"hiveonboard\",\"weight\":100,\"label\":\"provider\"}]}"
             }'::jsonb),
 
@@ -462,7 +462,7 @@ BEGIN
                     "account_auths": [],
                     "key_auths": [
                         [
-                            "STM6GnfcJpf1ucXCwGx4DrvxX6n34xTN1T8kcwXe4ypxD3ULMsPCi",
+                            "PIX6GnfcJpf1ucXCwGx4DrvxX6n34xTN1T8kcwXe4ypxD3ULMsPCi",
                             1
                         ]
                     ]
@@ -472,7 +472,7 @@ BEGIN
                     "account_auths": [],
                     "key_auths": [
                         [
-                            "STM6S2sHwtvgneTwhxcP4r3kWTs5kVzuJzoJ2UbkTPxvQkSfDWnUh",
+                            "PIX6S2sHwtvgneTwhxcP4r3kWTs5kVzuJzoJ2UbkTPxvQkSfDWnUh",
                             1
                         ]
                     ]
@@ -482,12 +482,12 @@ BEGIN
                     "account_auths": [],
                     "key_auths": [
                         [
-                            "STM5C8xrJ8EcCGBNVFz58QMo4SmJGJTE6A74663weGADnC4bXbh6t",
+                            "PIX5C8xrJ8EcCGBNVFz58QMo4SmJGJTE6A74663weGADnC4bXbh6t",
                             1
                         ]
                     ]
                 },
-                "memo_key": "STM7xPdXrHmMe94pbqAeXSYsTYLhRagp3bRLcfu7yY43mu4xZfTT5",
+                "memo_key": "PIX7xPdXrHmMe94pbqAeXSYsTYLhRagp3bRLcfu7yY43mu4xZfTT5",
                 "json_metadata": "{\"beneficiaries\":[{\"name\":\"fractalnode\",\"weight\":300,\"label\":\"referrer\"},{\"name\":\"ocdb\",\"weight\":100,\"label\":\"creator\"},{\"name\":\"hiveonboard\",\"weight\":100,\"label\":\"provider\"}]}",
                 "extensions": []
             }'::jsonb

@@ -30,7 +30,7 @@ DECLARE
   _pattern8 hive.impacted_balances_return[] = '{"(angelina6688,25,3,13)","(steem.dao,-25,3,13)","(angelina6688,2787,3,21)","(steem.dao,-2787,3,21)"}';
   _test8 hive.impacted_balances_return[];
 
-  _pattern9 hive.impacted_balances_return[] = '{"(hive.fund,83353473585,3,21)","(hive.fund,560371025,3,13)"}';
+  _pattern9 hive.impacted_balances_return[] = '{"(pixa.omnibus,83353473585,3,21)","(pixa.omnibus,560371025,3,13)"}';
   _test9 hive.impacted_balances_return[];
 
   _pattern10 hive.impacted_balances_return[] = '{"(hive.fund,-41676736,3,21)","(hive.fund,6543247,3,13)"}';

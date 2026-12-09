@@ -85,10 +85,10 @@ PERFORM assert_get_required_authorities(
         "fee":{"amount":"1000","precision":3,"nai":"@@000000021"},
         "creator":"george",
         "new_account_name":"newacc1",
-        "owner":{"weight_threshold":1,"account_auths":[],"key_auths":[["STM1111111111111111111111111111111114T1Anm",1]]},
-        "active":{"weight_threshold":1,"account_auths":[],"key_auths":[["STM1111111111111111111111111111111114T1Anm",1]]},
-        "posting":{"weight_threshold":1,"account_auths":[],"key_auths":[["STM1111111111111111111111111111111114T1Anm",1]]},
-        "memo_key":"STM1111111111111111111111111111111114T1Anm",
+        "owner":{"weight_threshold":1,"account_auths":[],"key_auths":[["PIX1111111111111111111111111111111114T1Anm",1]]},
+        "active":{"weight_threshold":1,"account_auths":[],"key_auths":[["PIX1111111111111111111111111111111114T1Anm",1]]},
+        "posting":{"weight_threshold":1,"account_auths":[],"key_auths":[["PIX1111111111111111111111111111111114T1Anm",1]]},
+        "memo_key":"PIX1111111111111111111111111111111114T1Anm",
         "json_metadata":"{}"
       }
     }',
@@ -104,10 +104,10 @@ PERFORM assert_get_required_authorities(
         "delegation":{"amount":"1000000","precision":6,"nai":"@@000000037"},
         "creator":"henry",
         "new_account_name":"newacc2",
-        "owner":{"weight_threshold":1,"account_auths":[],"key_auths":[["STM1111111111111111111111111111111114T1Anm",1]]},
-        "active":{"weight_threshold":1,"account_auths":[],"key_auths":[["STM1111111111111111111111111111111114T1Anm",1]]},
-        "posting":{"weight_threshold":1,"account_auths":[],"key_auths":[["STM1111111111111111111111111111111114T1Anm",1]]},
-        "memo_key":"STM1111111111111111111111111111111114T1Anm",
+        "owner":{"weight_threshold":1,"account_auths":[],"key_auths":[["PIX1111111111111111111111111111111114T1Anm",1]]},
+        "active":{"weight_threshold":1,"account_auths":[],"key_auths":[["PIX1111111111111111111111111111111114T1Anm",1]]},
+        "posting":{"weight_threshold":1,"account_auths":[],"key_auths":[["PIX1111111111111111111111111111111114T1Anm",1]]},
+        "memo_key":"PIX1111111111111111111111111111111114T1Anm",
         "json_metadata":"{}",
         "extensions":[]
       }
@@ -121,7 +121,7 @@ PERFORM assert_get_required_authorities(
       "type":"account_update_operation",
       "value":{
         "account":"ingrid",
-        "memo_key":"STM1111111111111111111111111111111114T1Anm",
+        "memo_key":"PIX1111111111111111111111111111111114T1Anm",
         "json_metadata":"{}"
       }
     }',
@@ -161,10 +161,10 @@ PERFORM assert_get_required_authorities(
       "value":{
         "creator":"luke",
         "new_account_name":"newacc3",
-        "owner":{"weight_threshold":1,"account_auths":[],"key_auths":[["STM1111111111111111111111111111111114T1Anm",1]]},
-        "active":{"weight_threshold":1,"account_auths":[],"key_auths":[["STM1111111111111111111111111111111114T1Anm",1]]},
-        "posting":{"weight_threshold":1,"account_auths":[],"key_auths":[["STM1111111111111111111111111111111114T1Anm",1]]},
-        "memo_key":"STM1111111111111111111111111111111114T1Anm",
+        "owner":{"weight_threshold":1,"account_auths":[],"key_auths":[["PIX1111111111111111111111111111111114T1Anm",1]]},
+        "active":{"weight_threshold":1,"account_auths":[],"key_auths":[["PIX1111111111111111111111111111111114T1Anm",1]]},
+        "posting":{"weight_threshold":1,"account_auths":[],"key_auths":[["PIX1111111111111111111111111111111114T1Anm",1]]},
+        "memo_key":"PIX1111111111111111111111111111111114T1Anm",
         "json_metadata":"{}",
         "extensions":[]
       }
@@ -287,7 +287,7 @@ PERFORM assert_get_required_authorities(
       "value":{
         "owner":"tom",
         "url":"http://url.html",
-        "block_signing_key":"STM5P8syqoj7itoDjbtDvCMCb5W3BNJtUjws9v7TDNZKqBLmp3pQW",
+        "block_signing_key":"PIX5P8syqoj7itoDjbtDvCMCb5W3BNJtUjws9v7TDNZKqBLmp3pQW",
         "props":{
           "account_creation_fee":{"amount":"10000","precision":3,"nai":"@@000000021"},
           "maximum_block_size":131072,
@@ -477,7 +477,7 @@ PERFORM assert_get_required_authorities(
           "work": {
               "work": "000000049711861bce6185671b672696eca64398586a66319eacd875155b77fc",
               "input": "c55811a1a9cf6a281acad3aba38223027158186cfd280c41fffe5e2b0d2d6e0b",
-              "worker": "STM6tC4qRjUPKmkqkug5DvSgkeND5DHhnfr3XTgpp4b4nejMEwn9k",
+              "worker": "PIX6tC4qRjUPKmkqkug5DvSgkeND5DHhnfr3XTgpp4b4nejMEwn9k",
               "signature": "1fbce97f375ac58c185905ac8e44a9c8b50b7e618bf4a7559816d8316e3b09ff54da096c2f5eddcca1229cf0b9da9597eac2ae676e424bdb432a7855295cd81a00"
           },
           "nonce": 42,
@@ -520,7 +520,7 @@ PERFORM assert_get_required_authorities(
       "value":{
         "recovery_account":"initminer",
         "account_to_recover":"alice",
-        "new_owner_authority":{"weight_threshold":1,"account_auths":[],"key_auths":[["STM5P8syqoj7itoDjbtDvCMCb5W3BNJtUjws9v7TDNZKqBLmp3pQW",1]]},
+        "new_owner_authority":{"weight_threshold":1,"account_auths":[],"key_auths":[["PIX5P8syqoj7itoDjbtDvCMCb5W3BNJtUjws9v7TDNZKqBLmp3pQW",1]]},
         "extensions":[]
       }
     }',
