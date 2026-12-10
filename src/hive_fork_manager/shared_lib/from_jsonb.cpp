@@ -5,6 +5,9 @@
 #include <psql_utils/pg_cxx.hpp>
 
 #include <fc/variant.hpp>
+#include <fc/variant_object.hpp>
+
+#include <hive/protocol/legacy_field_names.hpp>
 
 #include <map>
 #include <string>
@@ -386,12 +389,104 @@ class member_from_jsonb_visitor
       if (PsqlTools::PsqlUtils::cxx_call_pg(getKeyJsonValueFromContainer, jsonb.val.binary.data, name, strlen(name), &value))
       {
         set_member(op->*member, value);
+        ++members_found;
       }
+    }
+
+    // how many keys of the object were members of the structure
+    uint32_t found() const { return members_found; }
+
+  private:
+    T* op;
+    const JsonbValue& jsonb;
+    mutable uint32_t members_found = 0;
+};
+
+// Pixa: the node names the PXS and PIXA fields after Pixa (pxs_amount, reward_pixa, ...) and still reads
+// the names Hive gave them (hbd_amount, reward_hive, ...). So does this reader: without it a field given
+// under Hive's name would be left out without a word, and an amount would be read as zero.
+struct legacy_member
+{
+  std::string hive_name;
+  JsonbValue value {};
+};
+// Pixa's name of a member -> what the object holds under Hive's name for it
+using legacy_members = std::map<std::string, legacy_member>;
+
+// The node's own table decides what is a renamed field: one key is given to it at a time.
+std::string pixa_field_name(const std::string& name)
+{
+  fc::variant renamed;
+  if (!hive::protocol::rename_legacy_field_names(fc::variant(fc::mutable_variant_object(name, fc::variant())), renamed))
+    return std::string();
+  return renamed.get_object().begin()->key();
+}
+
+legacy_members find_legacy_members(const JsonbValue& json)
+{
+  legacy_members result;
+  JsonbIterator* iterator = PsqlTools::PsqlUtils::cxx_call_pg(JsonbIteratorInit, json.val.binary.data);
+  JsonbValue key {};
+  for (;;)
+  {
+    // nested objects are skipped: they are read, and looked at, on their own turn
+    const JsonbIteratorToken token = PsqlTools::PsqlUtils::cxx_call_pg(JsonbIteratorNext, &iterator, &key, true);
+    if (token == WJB_DONE)
+      break;
+    if (token != WJB_KEY)
+      continue;
+    legacy_member member;
+    member.hive_name = std::string(key.val.string.val, key.val.string.len);
+    const std::string pixa_name = pixa_field_name(member.hive_name);
+    if (pixa_name.empty())
+      continue;
+    PsqlTools::PsqlUtils::cxx_call_pg(getKeyJsonValueFromContainer, json.val.binary.data, member.hive_name.c_str(), member.hive_name.size(), &member.value);
+    result.emplace(pixa_name, std::move(member));
+  }
+  return result;
+}
+
+std::string json_text(const JsonbValue& value)
+{
+  JsonbValue copy = value;
+  Jsonb* jsonb = PsqlTools::PsqlUtils::cxx_call_pg(JsonbValueToJsonb, &copy);
+  char* text = PsqlTools::PsqlUtils::cxx_call_pg(JsonbToCString, static_cast<StringInfo>(nullptr), &jsonb->root, static_cast<int>(VARSIZE(jsonb)));
+  const std::string result(text);
+  pfree(text);
+  pfree(jsonb);
+  return result;
+}
+
+template<typename T>
+class legacy_member_from_jsonb_visitor
+{
+  public:
+    legacy_member_from_jsonb_visitor(T* op, const JsonbValue& jsonb, const legacy_members& legacy) :
+      op(op), jsonb(jsonb), legacy(legacy)
+    {}
+
+    template<typename Member, class Class>
+    void operator()(Member Class::*member, const char* name) const
+    {
+      const auto itr = legacy.find(name);
+      if (itr == legacy.end())
+        return;
+      JsonbValue value {};
+      if (PsqlTools::PsqlUtils::cxx_call_pg(getKeyJsonValueFromContainer, jsonb.val.binary.data, name, strlen(name), &value))
+      {
+        // both names given: as in the node, only one of them could match what was signed
+        FC_ASSERT(json_text(value) == json_text(itr->second.value),
+          "${old_name} and ${new_name} are the same field and hold different values",
+          ("old_name", itr->second.hive_name)("new_name", std::string(name)));
+        return;
+      }
+      set_member(op->*member, itr->second.value);
     }
 
   private:
     T* op;
     const JsonbValue& jsonb;
+    const legacy_members& legacy;
 };
 
 class static_variant_from_jsonb_visitor
@@ -462,7 +557,15 @@ void set_member(fc::static_variant<Types...>& member, const JsonbValue& json)
 template <typename T>
 void fill_members(T& obj, const JsonbValue& json)
 {
-  fc::reflector<T>::visit(member_from_jsonb_visitor(&obj, json));
+  const member_from_jsonb_visitor visitor(&obj, json);
+  fc::reflector<T>::visit(visitor);
+  // Pixa: a key that no member took may be Hive's name of a member
+  if (visitor.found() < JsonContainerSize(json.val.binary.data))
+  {
+    const legacy_members legacy = find_legacy_members(json);
+    if (!legacy.empty())
+      fc::reflector<T>::visit(legacy_member_from_jsonb_visitor(&obj, json, legacy));
+  }
 }
 
 }

@@ -1,4 +1,4 @@
 [submodule "hive"]
 	path = hive
-	url = ../pixagram.git
+	url = ../pixacore.git
 	branch = main

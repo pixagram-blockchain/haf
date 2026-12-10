@@ -473,11 +473,69 @@ CREATE TYPE hive.request_account_recovery_operation AS (
   extensions hive.extensions_type
 );
 
-DROP TYPE IF EXISTS hive.reset_account_operation CASCADE;
-CREATE TYPE hive.reset_account_operation AS (
-  reset_account hafd.account_name_type,
-  account_to_reset hafd.account_name_type,
-  new_owner_authority hive.authority
+-- Pixa: operation 37 is nft_operation since pixacore 1.31.0 (hardfork 31). It took the number of
+-- reset_account_operation, which no chain ever used; the type of that operation went with it.
+DROP TYPE IF EXISTS hive.nft_mint CASCADE;
+CREATE TYPE hive.nft_mint AS (
+  permlink text,
+  editions int4, -- uint16_t: 2 bytes, but unsigned (int4)
+  royalty int4, -- uint16_t: 2 bytes, but unsigned (int4)
+  license text,
+  fee hive.asset,
+  extensions hive.extensions_type
+);
+
+DROP TYPE IF EXISTS hive.nft_list CASCADE;
+CREATE TYPE hive.nft_list AS (
+  author hafd.account_name_type,
+  permlink text,
+  edition int4, -- uint16_t: 2 bytes, but unsigned (int4)
+  price hive.asset,
+  expiration timestamp, -- 2106-02-07 06:28:15 when the offer never expires
+  extensions hive.extensions_type
+);
+
+DROP TYPE IF EXISTS hive.nft_unlist CASCADE;
+CREATE TYPE hive.nft_unlist AS (
+  author hafd.account_name_type,
+  permlink text,
+  edition int4, -- uint16_t: 2 bytes, but unsigned (int4)
+  extensions hive.extensions_type
+);
+
+DROP TYPE IF EXISTS hive.nft_buy CASCADE;
+CREATE TYPE hive.nft_buy AS (
+  author hafd.account_name_type,
+  permlink text,
+  edition int4, -- uint16_t: 2 bytes, but unsigned (int4)
+  price hive.asset,
+  extensions hive.extensions_type
+);
+
+DROP TYPE IF EXISTS hive.nft_transfer CASCADE;
+CREATE TYPE hive.nft_transfer AS (
+  author hafd.account_name_type,
+  permlink text,
+  edition int4, -- uint16_t: 2 bytes, but unsigned (int4)
+  "to" hafd.account_name_type,
+  extensions hive.extensions_type
+);
+
+-- One column for each kind of action, in the order of the node's variant; the action carried is the one set.
+DROP TYPE IF EXISTS hive.nft_action CASCADE;
+CREATE TYPE hive.nft_action AS (
+  nft_mint hive.nft_mint,
+  nft_list hive.nft_list,
+  nft_unlist hive.nft_unlist,
+  nft_buy hive.nft_buy,
+  nft_transfer hive.nft_transfer
+);
+
+DROP TYPE IF EXISTS hive.nft_operation CASCADE;
+CREATE TYPE hive.nft_operation AS (
+  account hafd.account_name_type,
+  action hive.nft_action,
+  extensions hive.extensions_type
 );
 
 DROP TYPE IF EXISTS hive.set_reset_account_operation CASCADE;
@@ -919,6 +977,28 @@ CREATE TYPE hive.proxy_cleared_operation AS (
 DROP TYPE IF EXISTS hive.declined_voting_rights_operation CASCADE;
 CREATE TYPE hive.declined_voting_rights_operation AS (
   account hafd.account_name_type
+);
+
+-- Pixa: virtual operations 93 and 94 (pixacore 1.31.0, hardfork 31)
+DROP TYPE IF EXISTS hive.nft_sold_operation CASCADE;
+CREATE TYPE hive.nft_sold_operation AS (
+  seller hafd.account_name_type,
+  buyer hafd.account_name_type,
+  author hafd.account_name_type,
+  permlink text,
+  edition int4, -- uint16_t: 2 bytes, but unsigned (int4)
+  price hive.asset,
+  royalty hive.asset
+);
+
+DROP TYPE IF EXISTS hive.nft_royalty_operation CASCADE;
+CREATE TYPE hive.nft_royalty_operation AS (
+  creator hafd.account_name_type,
+  seller hafd.account_name_type,
+  buyer hafd.account_name_type,
+  permlink text,
+  edition int4, -- uint16_t: 2 bytes, but unsigned (int4)
+  royalty hive.asset
 );
 
 DROP TYPE IF EXISTS hive.void_t CASCADE;

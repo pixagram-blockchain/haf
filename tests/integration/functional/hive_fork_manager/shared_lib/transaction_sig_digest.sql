@@ -8,7 +8,7 @@ DECLARE
     test_digest3 BYTEA;
     test_pubkey TEXT;
     recovered_pubkey TEXT;
-    default_chain_id TEXT := 'beeab0de00000000000000000000000000000000000000000000000000000000';
+    default_chain_id TEXT := '706978616772616d000000000000000000000000000000000000000000000000';
     custom_chain_id TEXT := '4200000000000000000000000000000000000000000000000000000000000000';
 BEGIN
     -- Test simple transfer transaction with default chain_id
@@ -61,14 +61,14 @@ BEGIN
 
     -- Test transaction with account_create operation
     test_digest := hive.transaction_sig_digest(
-        '{"ref_block_num":30,"ref_block_prefix":1561542156,"expiration":"2023-01-02T11:26:57","operations":[{"type":"account_create_operation","value":{"fee":{"amount":"0","precision":3,"nai":"@@000000021"},"creator":"initminer","new_account_name":"dan","owner":{"weight_threshold":1,"account_auths":[],"key_auths":[["STM5vYywCazmCT3XSRhxoPPHEznNJqQHzSDnGsGYTKR6VkU88E1gH",1]]},"active":{"weight_threshold":1,"account_auths":[],"key_auths":[["STM5vYywCazmCT3XSRhxoPPHEznNJqQHzSDnGsGYTKR6VkU88E1gH",1]]},"posting":{"weight_threshold":1,"account_auths":[],"key_auths":[["STM5vYywCazmCT3XSRhxoPPHEznNJqQHzSDnGsGYTKR6VkU88E1gH",1]]},"memo_key":"STM5vYywCazmCT3XSRhxoPPHEznNJqQHzSDnGsGYTKR6VkU88E1gH","json_metadata":"{}"}}],"extensions":[],"signatures":[]}'::JSONB
+        '{"ref_block_num":30,"ref_block_prefix":1561542156,"expiration":"2023-01-02T11:26:57","operations":[{"type":"account_create_operation","value":{"fee":{"amount":"0","precision":3,"nai":"@@000000021"},"creator":"initminer","new_account_name":"dan","owner":{"weight_threshold":1,"account_auths":[],"key_auths":[["PIX5vYywCazmCT3XSRhxoPPHEznNJqQHzSDnGsGYTKR6VkU88E1gH",1]]},"active":{"weight_threshold":1,"account_auths":[],"key_auths":[["PIX5vYywCazmCT3XSRhxoPPHEznNJqQHzSDnGsGYTKR6VkU88E1gH",1]]},"posting":{"weight_threshold":1,"account_auths":[],"key_auths":[["PIX5vYywCazmCT3XSRhxoPPHEznNJqQHzSDnGsGYTKR6VkU88E1gH",1]]},"memo_key":"PIX5vYywCazmCT3XSRhxoPPHEznNJqQHzSDnGsGYTKR6VkU88E1gH","json_metadata":"{}"}}],"extensions":[],"signatures":[]}'::JSONB
     );
     ASSERT test_digest IS NOT NULL, 'Digest should not be null for account_create operation';
     ASSERT length(test_digest) = 32, 'Digest should be 32 bytes';
 
     -- Test transaction with witness_update operation
     test_digest := hive.transaction_sig_digest(
-        '{"ref_block_num":30,"ref_block_prefix":1561542156,"expiration":"2023-01-02T11:26:57","operations":[{"type":"witness_update_operation","value":{"owner":"alice","url":"http://url.html","block_signing_key":"STM5P8syqoj7itoDjbtDvCMCb5W3BNJtUjws9v7TDNZKqBLmp3pQW","props":{"account_creation_fee":{"amount":"10000","precision":3,"nai":"@@000000021"},"maximum_block_size":131072,"hbd_interest_rate":1000},"fee":{"amount":"0","precision":3,"nai":"@@000000021"}}}],"extensions":[],"signatures":[]}'::JSONB
+        '{"ref_block_num":30,"ref_block_prefix":1561542156,"expiration":"2023-01-02T11:26:57","operations":[{"type":"witness_update_operation","value":{"owner":"alice","url":"http://url.html","block_signing_key":"PIX5P8syqoj7itoDjbtDvCMCb5W3BNJtUjws9v7TDNZKqBLmp3pQW","props":{"account_creation_fee":{"amount":"10000","precision":3,"nai":"@@000000021"},"maximum_block_size":131072,"hbd_interest_rate":1000},"fee":{"amount":"0","precision":3,"nai":"@@000000021"}}}],"extensions":[],"signatures":[]}'::JSONB
     );
     ASSERT test_digest IS NOT NULL, 'Digest should not be null for witness_update operation';
     ASSERT length(test_digest) = 32, 'Digest should be 32 bytes';
