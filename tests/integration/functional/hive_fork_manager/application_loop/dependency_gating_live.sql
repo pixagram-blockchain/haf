@@ -41,6 +41,10 @@ DECLARE
     __blocks hive.blocks_range;
     __i INTEGER;
 BEGIN
+    -- Pixa: the head is mocked again here; an update of the extension between the steps puts back the
+    -- real hive.get_estimated_hive_head_block (see set_forking_at_live_transition.sql)
+    PERFORM test.install_mock_hive_get_estimated_hive_head_block();
+
     -- bring both to the head (3), parent first
     FOR __i IN 1 .. 10 LOOP
         CALL hive.app_next_iteration( ARRAY[ 'parent' ], __blocks, _wait => FALSE );

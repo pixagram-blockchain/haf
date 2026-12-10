@@ -76,6 +76,12 @@ DECLARE
     __iteration INTEGER;
     __block INTEGER;
 BEGIN
+    -- Pixa: the head is mocked again here. When the test runs with an update of the extension after each
+    -- step, the update recreates the hive schema and with it the real hive.get_estimated_hive_head_block,
+    -- which places the head by the clock, 10 years of blocks away: the loop then never leaves the massive
+    -- stage. The head set in 'given' is kept in test.head_block and is not lost.
+    PERFORM test.install_mock_hive_get_estimated_hive_head_block();
+
     FOR __iteration IN 1 .. 25 LOOP
         CALL hive.app_next_iteration( ARRAY[ 'context' ], __blocks );
 
