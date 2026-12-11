@@ -94,15 +94,27 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Image of HAF $haf with pixacore $version ($node)" >> "$GITHUB_STEP_SUMMARY"
 
-      # A first start on an empty data directory: PostgreSQL comes up, the database gets the extension,
-      # the node opens it through the serializer and leaves before syncing.
+      # A first start on an empty data directory, the way the API node setup makes it: the directory belongs
+      # to the image's hived user (uid 1000; that setup's init_permissions gives it to that user). PostgreSQL
+      # is created and comes up, the database gets the extension, the node opens it through the serializer
+      # and leaves before syncing. HAF_CI_MODE gives PostgreSQL the image's reduced-memory settings: its
+      # defaults (16 GB of shared buffers) are sized for a server, not for this runner.
       - name: Start it once on an empty data directory
         run: |
-          mkdir -p "$RUNNER_TEMP/haf-datadir"
-          timeout 900 docker run --name haf-first-start -e HIVED_UID="$(id -u)" \
-            -v "$RUNNER_TEMP/haf-datadir:/home/hived/datadir" "$IMAGE:build" --exit-before-sync
-          docker logs haf-first-start 2>&1 | tail -n 40
-          docker rm haf-first-start > /dev/null
+          datadir="$RUNNER_TEMP/haf-datadir"
+          mkdir -p "$datadir"
+          sudo chown 1000:1000 "$datadir"
+          status=0
+          timeout 1200 docker run --name haf-first-start -e HAF_CI_MODE=1 \
+            -v "$datadir:/home/hived/datadir" "$IMAGE:build" --exit-before-sync > first-start.log 2>&1 || status=$?
+          tail -n 80 first-start.log
+          docker rm haf-first-start > /dev/null 2>&1 || true
+          test "$status" = 0
+          grep -q "Exiting docker entrypoint with status: 0" first-start.log
+          pg=$(docker run --rm --entrypoint /bin/bash "$IMAGE:build" -c 'echo $POSTGRES_VERSION')
+          test "$(sudo cat "$datadir/haf_db_store/pgdata/PG_VERSION")" = "$pg"
+          sudo test -f "$datadir/blockchain/shared_memory.bin"
+          sudo rm -rf "$datadir"
 
       - name: The release tag has to name the version of the node
         if: github.event_name == 'release'
