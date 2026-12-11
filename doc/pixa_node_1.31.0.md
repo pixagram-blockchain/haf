@@ -3,6 +3,10 @@
 What an application that reads HAF sees once HAF is built with pixacore 1.31.0, the node of
 hardfork 31 (21 December 2026, 12:00 UTC).
 
+HAF pins pixacore 1.31.1, which is 1.31.0 with a build fix: the full build of 1.31.0, the one the
+Docker image makes, did not compile. Nothing an application sees differs between the two. The image
+is `pixarex/haf:1.31.1`, built and checked by `.github/workflows/docker-image.yml`.
+
 ## Operation types
 
 | id | name | |
